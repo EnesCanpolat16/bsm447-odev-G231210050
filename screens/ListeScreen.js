@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Image,
+  TextInput,
   FlatList,
   Pressable,
   ActivityIndicator,
@@ -15,6 +16,7 @@ export default function ListeScreen({ navigation }) {
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');   // arama kutusundaki metin
 
   const loadRecipes = async () => {
     setLoading(true);
@@ -37,6 +39,10 @@ export default function ListeScreen({ navigation }) {
   useEffect(() => {
     loadRecipes();
   }, []);
+
+  const filteredRecipes = recipes.filter((recipe) =>
+    recipe.name.toLowerCase().includes(search.toLowerCase())
+  );
 
   const renderItem = ({ item }) => (
     <Pressable
@@ -66,12 +72,20 @@ export default function ListeScreen({ navigation }) {
       )}
 
       {!loading && !error && (
-        <FlatList
-          data={recipes}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={renderItem}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-        />
+        <>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Tarif ara..."
+            value={search}
+            onChangeText={setSearch}
+          />
+          <FlatList
+            data={filteredRecipes}
+            keyExtractor={(item) => String(item.id)}
+            renderItem={renderItem}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        </>
       )}
     </View>
   );
@@ -80,6 +94,13 @@ export default function ListeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   loader: { marginTop: 40 },
+  searchInput: {
+    margin: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+  },
   row: { flexDirection: 'row', padding: 12, alignItems: 'center' },
   image: { width: 80, height: 80, borderRadius: 8 },
   info: { flex: 1, marginLeft: 12 },
