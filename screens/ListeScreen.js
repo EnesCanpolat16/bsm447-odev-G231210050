@@ -47,7 +47,7 @@ export default function ListeScreen({ navigation }) {
   const renderItem = ({ item }) => (
     <Pressable
       style={styles.row}
-      onPress={() => navigation.navigate('Detay', { ad: item.name })}
+      onPress={() => navigation.navigate('Detay', { tarif: item })}
     >
       <Image source={{ uri: item.image }} style={styles.image} />
       <View style={styles.info}>
