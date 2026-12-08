@@ -1,7 +1,33 @@
-import { ScrollView, Text, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ScrollView, Text, Button, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function DetayScreen({ route }) {
   const { tarif } = route.params;   // Liste'den gelen tüm tarif kaydı
+  const [kayitli, setKayitli] = useState(false);
+
+  useEffect(() => {
+    const kontrolEt = async () => {
+      const eski = await AsyncStorage.getItem('kayitlar');
+      const liste = eski ? JSON.parse(eski) : [];
+      setKayitli(liste.some((k) => k.id === tarif.id));
+    };
+    kontrolEt();
+  }, []);
+
+  const degistir = async () => {
+    const eski = await AsyncStorage.getItem('kayitlar');
+    let liste = eski ? JSON.parse(eski) : [];
+
+    if (kayitli) {
+      liste = liste.filter((k) => k.id !== tarif.id);
+    } else {
+      liste.push(tarif);
+    }
+
+    await AsyncStorage.setItem('kayitlar', JSON.stringify(liste));
+    setKayitli(!kayitli);
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -10,6 +36,11 @@ export default function DetayScreen({ route }) {
       <Text style={styles.line}>Hazırlık: {tarif.prepTimeMinutes} dk</Text>
       <Text style={styles.line}>Pişirme: {tarif.cookTimeMinutes} dk</Text>
       <Text style={styles.line}>Porsiyon: {tarif.servings} kişilik</Text>
+
+      <Button
+        title={kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        onPress={degistir}
+      />
 
       <Text style={styles.section}>Malzemeler</Text>
       {tarif.ingredients.map((malzeme, index) => (
