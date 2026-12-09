@@ -1,16 +1,23 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, Button, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, Button, Pressable, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const GUNLER = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 export default function DetayScreen({ route }) {
   const { tarif } = route.params;   // Liste'den gelen tüm tarif kaydı
   const [kayitli, setKayitli] = useState(false);
+  const [gun, setGun] = useState('Pzt');   // seçili gün
 
   useEffect(() => {
     const kontrolEt = async () => {
       const eski = await AsyncStorage.getItem('kayitlar');
       const liste = eski ? JSON.parse(eski) : [];
-      setKayitli(liste.some((k) => k.id === tarif.id));
+      const kayit = liste.find((k) => k.id === tarif.id);
+      if (kayit) {
+        setKayitli(true);
+        setGun(kayit.gun);
+      }
     };
     kontrolEt();
   }, []);
@@ -22,7 +29,7 @@ export default function DetayScreen({ route }) {
     if (kayitli) {
       liste = liste.filter((k) => k.id !== tarif.id);
     } else {
-      liste.push(tarif);
+      liste.push({ ...tarif, gun });
     }
 
     await AsyncStorage.setItem('kayitlar', JSON.stringify(liste));
@@ -36,6 +43,22 @@ export default function DetayScreen({ route }) {
       <Text style={styles.line}>Hazırlık: {tarif.prepTimeMinutes} dk</Text>
       <Text style={styles.line}>Pişirme: {tarif.cookTimeMinutes} dk</Text>
       <Text style={styles.line}>Porsiyon: {tarif.servings} kişilik</Text>
+
+      {kayitli ? (
+        <Text style={styles.line}>Gün: {gun}</Text>
+      ) : (
+        <View style={styles.gunler}>
+          {GUNLER.map((g) => (
+            <Pressable
+              key={g}
+              style={[styles.chip, gun === g ? styles.secili : null]}
+              onPress={() => setGun(g)}
+            >
+              <Text style={gun === g ? styles.seciliYazi : null}>{g}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       <Button
         title={kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
@@ -60,4 +83,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: 'bold', marginBottom: 12 },
   section: { fontSize: 18, fontWeight: 'bold', marginTop: 16, marginBottom: 8 },
   line: { fontSize: 16, marginBottom: 6 },
+  gunler: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8, marginBottom: 8 },
+  chip: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 16,
+    marginRight: 6,
+    marginBottom: 6,
+  },
+  secili: { backgroundColor: 'tomato', borderColor: 'tomato' },
+  seciliYazi: { color: 'white' },
 });

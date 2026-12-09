@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, SectionList, Pressable, StyleSheet } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default function KaydedilenlerScreen() {
+const GUNLER = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+
+export default function KaydedilenlerScreen({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]);
   const odakta = useIsFocused();   // bu sekme şu an açık mı
 
@@ -14,34 +16,51 @@ export default function KaydedilenlerScreen() {
 
   useEffect(() => {
     yukle();
-  }, [odakta]);   // sekmeye her gelişte yeniden okur
+  }, [odakta]);
+
+  // her gün için bir bölüm, tarifi olmayan günler çıkarılır
+  const bolumler = GUNLER
+    .map((g) => ({ title: g, data: kayitlar.filter((k) => k.gun === g) }))
+    .filter((b) => b.data.length > 0);
 
   const renderItem = ({ item }) => (
-    <View style={styles.row}>
+    <Pressable
+      style={styles.row}
+      onPress={() => navigation.navigate('Detay', { tarif: item })}
+    >
       <Text style={styles.name}>{item.name}</Text>
       <Text>⏱ {item.prepTimeMinutes + item.cookTimeMinutes} dk</Text>
-    </View>
+    </Pressable>
   );
 
+  if (kayitlar.length === 0) {
+    return (
+      <View style={styles.center}>
+        <Text>Henüz kayıtlı tarif yok</Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      {kayitlar.length === 0 && (
-        <Text style={styles.bos}>Henüz kayıtlı tarif yok</Text>
+    <SectionList
+      sections={bolumler}
+      keyExtractor={(item) => String(item.id)}
+      renderItem={renderItem}
+      renderSectionHeader={({ section }) => (
+        <Text style={styles.baslik}>{section.title}</Text>
       )}
-      <FlatList
-        data={kayitlar}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={renderItem}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-      />
-    </View>
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  bos: { margin: 16, fontSize: 16 },
-  row: { padding: 16 },
-  name: { fontSize: 16, fontWeight: 'bold', marginBottom: 4 },
-  separator: { height: 1, backgroundColor: '#ddd' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  baslik: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    backgroundColor: '#eee',
+    padding: 8,
+  },
+  row: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#ddd' },
+  name: { fontSize: 16, fontWeight: 'bold' },
 });
