@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -6,9 +6,12 @@ import {
   TextInput,
   FlatList,
   Pressable,
+  Switch,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
+
+import { TemaContext } from '../TemaContext';
 
 const API_URL = 'https://dummyjson.com/recipes/meal-type/Dinner?limit=0';
 
@@ -17,6 +20,8 @@ export default function ListeScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');   // arama kutusundaki metin
+  const { koyu, tema, degistir } = useContext(TemaContext);
+  const yazi = { color: tema.yazi };
 
   const loadRecipes = async () => {
     setLoading(true);
@@ -51,15 +56,20 @@ export default function ListeScreen({ navigation }) {
     >
       <Image source={{ uri: item.image }} style={styles.image} />
       <View style={styles.info}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text>Zorluk: {item.difficulty}</Text>
-        <Text>⏱ {item.prepTimeMinutes + item.cookTimeMinutes} dk</Text>
+        <Text style={[styles.name, yazi]}>{item.name}</Text>
+        <Text style={yazi}>Zorluk: {item.difficulty}</Text>
+        <Text style={yazi}>⏱ {item.prepTimeMinutes + item.cookTimeMinutes} dk</Text>
       </View>
     </Pressable>
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: tema.arkaplan }]}>
+      <View style={styles.temaSatiri}>
+        <Text style={yazi}>Koyu tema</Text>
+        <Switch value={koyu} onValueChange={degistir} />
+      </View>
+
       {loading && <ActivityIndicator size="large" style={styles.loader} />}
 
       {error && (
@@ -74,8 +84,9 @@ export default function ListeScreen({ navigation }) {
       {!loading && !error && (
         <>
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: tema.yazi, borderColor: tema.cizgi }]}
             placeholder="Tarif ara..."
+            placeholderTextColor="gray"
             value={search}
             onChangeText={setSearch}
           />
@@ -83,7 +94,9 @@ export default function ListeScreen({ navigation }) {
             data={filteredRecipes}
             keyExtractor={(item) => String(item.id)}
             renderItem={renderItem}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
+            ItemSeparatorComponent={() => (
+              <View style={[styles.separator, { backgroundColor: tema.cizgi }]} />
+            )}
           />
         </>
       )}
@@ -94,6 +107,13 @@ export default function ListeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   loader: { marginTop: 40 },
+  temaSatiri: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingTop: 8,
+  },
   searchInput: {
     margin: 12,
     padding: 10,

@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { ScrollView, View, Text, Button, Pressable, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { TemaContext } from '../TemaContext';
 
 const GUNLER = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 export default function DetayScreen({ route }) {
   const { tarif } = route.params;   // Liste'den gelen tüm tarif kaydı
+  const { tema } = useContext(TemaContext);
+  const yazi = { color: tema.yazi };
   const [kayitli, setKayitli] = useState(false);
   const [gun, setGun] = useState('Pzt');   // seçili gün
 
@@ -37,15 +41,18 @@ export default function DetayScreen({ route }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{tarif.name}</Text>
-      <Text style={styles.line}>Mutfak: {tarif.cuisine}</Text>
-      <Text style={styles.line}>Hazırlık: {tarif.prepTimeMinutes} dk</Text>
-      <Text style={styles.line}>Pişirme: {tarif.cookTimeMinutes} dk</Text>
-      <Text style={styles.line}>Porsiyon: {tarif.servings} kişilik</Text>
+    <ScrollView
+      style={{ backgroundColor: tema.arkaplan }}
+      contentContainerStyle={styles.container}
+    >
+      <Text style={[styles.title, yazi]}>{tarif.name}</Text>
+      <Text style={[styles.line, yazi]}>Mutfak: {tarif.cuisine}</Text>
+      <Text style={[styles.line, yazi]}>Hazırlık: {tarif.prepTimeMinutes} dk</Text>
+      <Text style={[styles.line, yazi]}>Pişirme: {tarif.cookTimeMinutes} dk</Text>
+      <Text style={[styles.line, yazi]}>Porsiyon: {tarif.servings} kişilik</Text>
 
       {kayitli ? (
-        <Text style={styles.line}>Gün: {gun}</Text>
+        <Text style={[styles.line, yazi]}>Gün: {gun}</Text>
       ) : (
         <View style={styles.gunler}>
           {GUNLER.map((g) => (
@@ -54,7 +61,7 @@ export default function DetayScreen({ route }) {
               style={[styles.chip, gun === g ? styles.secili : null]}
               onPress={() => setGun(g)}
             >
-              <Text style={gun === g ? styles.seciliYazi : null}>{g}</Text>
+              <Text style={gun === g ? styles.seciliYazi : yazi}>{g}</Text>
             </Pressable>
           ))}
         </View>
@@ -65,14 +72,14 @@ export default function DetayScreen({ route }) {
         onPress={degistir}
       />
 
-      <Text style={styles.section}>Malzemeler</Text>
+      <Text style={[styles.section, yazi]}>Malzemeler</Text>
       {tarif.ingredients.map((malzeme, index) => (
-        <Text key={index} style={styles.line}>• {malzeme}</Text>
+        <Text key={index} style={[styles.line, yazi]}>• {malzeme}</Text>
       ))}
 
-      <Text style={styles.section}>Yapılışı</Text>
+      <Text style={[styles.section, yazi]}>Yapılışı</Text>
       {tarif.instructions.map((adim, index) => (
-        <Text key={index} style={styles.line}>{index + 1}. {adim}</Text>
+        <Text key={index} style={[styles.line, yazi]}>{index + 1}. {adim}</Text>
       ))}
     </ScrollView>
   );
