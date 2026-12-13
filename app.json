@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "bsm447-odev-G231210050",
+    "name": "Menü Planlayıcı",
     "slug": "bsm447-odev-G231210050",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,11 +11,12 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#E5533D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.enescanpolat.menuplanlayici"
     },
     "web": {
       "favicon": "./assets/favicon.png"
