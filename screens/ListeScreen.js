@@ -13,7 +13,7 @@ import {
 
 import { TemaContext } from '../TemaContext';
 
-const API_URL = 'https://dummyjson.com/recipes/meal-type/Dinner?limit=0';
+const API_URL = 'https://dummyjson.com/recipes/meal-type/Dinner';
 
 export default function ListeScreen({ navigation }) {
   const [recipes, setRecipes] = useState([]);
