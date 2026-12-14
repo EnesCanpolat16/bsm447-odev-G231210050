@@ -26,6 +26,10 @@
         "projectId": "043997d6-2191-48e0-ac56-1eb4fdbd0e87"
       }
     },
-    "owner": "enescanpolat16"
+    "owner": "enescanpolat16",
+    "plugins": [
+      "expo-font",
+      "expo-status-bar"
+    ]
   }
 }
